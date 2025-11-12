@@ -1,0 +1,124 @@
+rick-morty-api/
+│
+├─ index.js          # Servidor Node.js / Express
+├─ package.json
+└─ public/           # Front-end
+   ├─ index.html
+   ├─ style.css
+   └─ script.js
+
+const express = require("express");
+const axios = require("axios");
+const path = require("path");
+
+const app = express();
+const PORT = 3000;
+
+// Servir arquivos estáticos do front-end
+app.use(express.static(path.join(__dirname, "public")));
+
+// Rota para listar personagens
+app.get("/api/personagens", async (req, res) => {
+  try {
+    const response = await axios.get("https://rickandmortyapi.com/api/character");
+    res.json(response.data);
+  } catch (error) {
+    res.status(500).json({ message: "Erro ao buscar personagens", error: error.message });
+  }
+});
+
+// Rota para buscar personagem por ID
+app.get("/api/personagens/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const response = await axios.get(`https://rickandmortyapi.com/api/character/${id}`);
+    res.json(response.data);
+  } catch (error) {
+    res.status(500).json({ message: "Personagem não encontrado", error: error.message });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Servidor rodando em http://localhost:${PORT}`);
+});
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Rick and Morty</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Personagens de Rick and Morty</h1>
+  <div id="personagens"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background-color: #f0f0f0;
+}
+
+h1 {
+  color: #2c3e50;
+}
+
+#personagens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.personagem {
+  background-color: white;
+  padding: 10px;
+  border-radius: 10px;
+  width: 150px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.personagem img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.personagem h3 {
+  font-size: 16px;
+  margin: 10px 0 5px 0;
+}
+
+.personagem p {
+  font-size: 14px;
+  margin: 0;
+}
+const container = document.getElementById("personagens");
+
+// Função para buscar personagens
+async function carregarPersonagens() {
+  try {
+    const response = await fetch("/api/personagens");
+    const data = await response.json();
+    
+    data.results.forEach(personagem => {
+      const div = document.createElement("div");
+      div.classList.add("personagem");
+      div.innerHTML = `
+        <img src="${personagem.image}" alt="${personagem.name}">
+        <h3>${personagem.name}</h3>
+        <p>Status: ${personagem.status}</p>
+        <p>Espécie: ${personagem.species}</p>
+      `;
+      container.appendChild(div);
+    });
+  } catch (error) {
+    container.innerHTML = "<p>Erro ao carregar personagens</p>";
+    console.error(error);
+  }
+}
+
+// Chama a função
+carregarPersonagens();
